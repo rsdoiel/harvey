@@ -30,8 +30,8 @@ github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0t
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/rsdoiel/fountain v1.0.5 h1:vkCkaYB+fl2+aH+JzdlXm63cFHa+GbtlvzcHaja9oPU=
 github.com/rsdoiel/fountain v1.0.5/go.mod h1:qkYUtDgmynNKV2VBbeLOBurXM7JfnqRuZ3rqTW9jScA=
-github.com/rsdoiel/knowledge v0.0.33 h1:t4Vj2BA2UTdJGmu58uGpD++nm3Lk/skK/hVp8kDykPs=
-github.com/rsdoiel/knowledge v0.0.33/go.mod h1:NZG3K0hi6Jezi5Ey8ohwQNnIfcvCuX8q+5BZ4ne4rSY=
+github.com/rsdoiel/knowledge v0.0.34 h1:T6zeG3h4JuPUPFB8A4evzFbCiudTob+Yh8/kJJSKLoI=
+github.com/rsdoiel/knowledge v0.0.34/go.mod h1:uoq1juk4S+wrd76/ihF2RGiv1D+/JhRv0SSm4oL0w0Y=
 github.com/rsdoiel/termlib v0.0.12 h1:BiTP4c8rF5v4Z7YvHKkNnDezMGDklCK5gCGAE29CSDw=
 github.com/rsdoiel/termlib v0.0.12/go.mod h1:qRS1WLewd179cfWDySILtF9n1mTSy88k04irCyL2vgQ=
 golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
