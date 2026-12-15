@@ -4,7 +4,7 @@ message: "If you use this software, please cite it as below."
 type: software
 title: harvey
 abstract: |-
-  Harvey is an agent REPL written in Go and designed to use Llamafile models or Ollama server to access language models locally. It is a terminal based application.
+  Harvey is an agent REPL written in Go and designed to use an Ollama (or hailo-ollama) server to access language models locally. It is a terminal based application.
 
   The Harvey name was inspired by the play of that name by Mary Chase. I saw parallels between the story Harvey and my personal language model agent.  Many people think of agents only in the context of very big companies. I think small models running on small or tiny computers are an opportunity. Harvey, is a small agent for small and tiny computers and is a play on a mythic creature. Harvey is a Púca, a software Púca. Harvey can be fun for those who take time for it. It runs on a little computers. Have an adventure and some fun with Harvey.
 authors:
