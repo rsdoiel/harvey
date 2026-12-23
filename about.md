@@ -16,7 +16,7 @@ version: 0.0.20
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
-  - Go >= 1.27.4
+  - Go >= 1.27.5
 
 
 date_released: 2026-10-20
@@ -50,17 +50,17 @@ The Harvey name was inspired by the play of that name by Mary Chase. I saw paral
 
 ## Programming languages
 
-- Go >= 1.27.4
+- Go >= 1.27.5
 
 
 
 
 ## Software Requirements
 
-- Go >= 1.27.4
+- Go >= 1.27.5
 - Ollama plus Ollama models
 - kb (github.com/rsdoiel/knowledge) >= 0.0.34
-- github.com/rsdoiel/fountain >= 1.0.5
+- github.com/rsdoiel/fountain >= 1.0.6
 - github.com/rsdoiel/termlib >= 0.0.12
 
 

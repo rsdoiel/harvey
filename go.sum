@@ -28,8 +28,8 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qq
 github.com/rogpeppe/go-internal v1.6.1/go.mod h1:xXDCJY+GAPziupqXw64V24skbSoqbTEfhy4qGm1nDQc=
 github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
-github.com/rsdoiel/fountain v1.0.5 h1:vkCkaYB+fl2+aH+JzdlXm63cFHa+GbtlvzcHaja9oPU=
-github.com/rsdoiel/fountain v1.0.5/go.mod h1:qkYUtDgmynNKV2VBbeLOBurXM7JfnqRuZ3rqTW9jScA=
+github.com/rsdoiel/fountain v1.0.6 h1:uJISa/cILdX22XgQbbCTRTBBM6MjWizwkVNHcDTs/Jw=
+github.com/rsdoiel/fountain v1.0.6/go.mod h1:1YNGvrLm9KD6GaogXsoKWdB7Dl9cO8CmT61wkErId4I=
 github.com/rsdoiel/knowledge v0.0.34 h1:T6zeG3h4JuPUPFB8A4evzFbCiudTob+Yh8/kJJSKLoI=
 github.com/rsdoiel/knowledge v0.0.34/go.mod h1:uoq1juk4S+wrd76/ihF2RGiv1D+/JhRv0SSm4oL0w0Y=
 github.com/rsdoiel/termlib v0.0.12 h1:BiTP4c8rF5v4Z7YvHKkNnDezMGDklCK5gCGAE29CSDw=
