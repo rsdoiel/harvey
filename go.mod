@@ -6,7 +6,7 @@ require (
 	github.com/caltechlibrary/metadatatools v0.1.1
 	github.com/glebarez/go-sqlite v1.23.0
 	github.com/rsdoiel/fountain v1.0.6
-	github.com/rsdoiel/knowledge v0.0.34
+	github.com/rsdoiel/knowledge v0.0.35
 	github.com/rsdoiel/termlib v0.0.12
 	golang.org/x/crypto v0.59.0
 	golang.org/x/sys v0.50.0
