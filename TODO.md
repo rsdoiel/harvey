@@ -208,6 +208,21 @@
   version/licence text; then check the exit codes against DR-0003. Also check `cmd/assay` for the same
   options. Added 2026-10-20 at the author's request.
 
+- [ ] **Move the interactive session to the `repl` module** (github.com/rsdoiel/repl), once `repl` is
+  complete. harvey is one of its two primary use cases. Added 2026-12-31 at the author's request.
+  - [ ] Replace the `termlib.LineEditor` loop in `terminal.go` with a `repl` line handler. Send command and
+    model output to the handler's session, and set the changing prompt with `Session.SetPrompt`.
+  - [ ] Move the mid-command questions (yes/no prompts, offering to write code blocks to files) onto
+    `repl`. It has no way to ask one yet. The questions themselves may change when harvey is
+    reviewed and simplified, after `repl` is ready.
+  - [ ] Keep line history (`agents/harvey_history`) and tab completion (`buildCompleter`). `repl` has
+    neither yet.
+  - [ ] Replace the `signal.Notify` interrupt handling with the handler's context (cancel, abort), and call
+    `Checkpoint` where a long command can pause.
+  - [ ] Check that spinners, progress lines and colour display correctly: `repl` keeps style escapes and
+    carriage returns and drops cursor movement.
+  - [ ] Keep piped and unattended sessions on a plain path with the same exit codes; `repl` is full screen.
+
 ## Follow-ups from completed items
 
 - [ ] Hailo prompt budget: a tighter window share for `llama3.2:1b`; the silent-loss check has not been run on `deepseek_r1`.
