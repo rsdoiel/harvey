@@ -13,8 +13,22 @@ import (
 	"github.com/rsdoiel/repl"
 )
 
-// answer is given the lines that are not commands. Each is sent to the model by
-// itself, with nothing of what came before.
+// instructions is the system message of a question that has passages.
+const instructions = "Answer the question from the numbered passages. " +
+	"After each statement give the number of the passage it came from, like [2]. " +
+	"If the passages do not answer the question, say: The passages do not say. " +
+	"Do not use anything else you know."
+
+// ask is the command form of a question.
+func (a *app) ask(ctx context.Context, s *repl.Session, args []string) error {
+	if len(args) == 0 {
+		return usage("ask QUESTION...")
+	}
+	return a.answer(ctx, s, strings.Join(args, " "))
+}
+
+// answer is given the lines that are not commands. Each is sent to the model
+// with the passages chosen for it, and nothing of what came before.
 func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 	if strings.TrimSpace(line) == "" {
 		return nil
@@ -28,17 +42,26 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 		return repl.WithExitCode(exitConfig,
 			fmt.Errorf("no model is chosen: use %smodel NAME or set model in %s", prefix, configPath))
 	}
-	body, err := json.Marshal(chatRequest{
-		Model:    name,
-		Messages: []message{{Role: "user", Content: line}},
-		Options:  map[string]any{"num_ctx": cfg.contextTokens()},
-		Stream:   true,
-	})
+	// The question is in the log before anything is done with it, and the
+	// prompt before the server has it.
+	id, err := a.log.question(line)
 	if err != nil {
 		return err
 	}
-	// The question and the prompt are in the log before the server has them.
-	id, err := a.log.question(line)
+	messages := []message{{Role: "user", Content: line}}
+	var chosen []passage
+	material := hasMaterial(cfg)
+	if material {
+		if messages, chosen, err = a.prompt(ctx, cfg, id, line); err != nil {
+			return err
+		}
+	}
+	body, err := json.Marshal(chatRequest{
+		Model:    name,
+		Messages: messages,
+		Options:  map[string]any{"num_ctx": cfg.contextTokens()},
+		Stream:   true,
+	})
 	if err != nil {
 		return err
 	}
@@ -58,10 +81,68 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 		}
 		return err
 	}
-	if err := out.finish(counts(name, cfg.contextTokens(), last)); err != nil {
+	tail := counts(name, cfg.contextTokens(), last)
+	if material {
+		tail = sourceList(chosen) + tail
+	}
+	if err := out.finish(tail); err != nil {
 		return err
 	}
 	return logged
+}
+
+// prompt searches for a question, chooses passages and logs each step, and
+// gives the messages to send.
+func (a *app) prompt(ctx context.Context, cfg config, id, question string) ([]message, []passage, error) {
+	list := queryWords(question)
+	var f found
+	if len(list) > 0 {
+		var err error
+		if f, err = search(ctx, cfg, list); err != nil {
+			return nil, nil, err
+		}
+	}
+	for _, s := range f.searches {
+		if err := a.log.add(id, kindSearch, s); err != nil {
+			return nil, nil, err
+		}
+	}
+	ranked := rank(list, f.passages)
+	for _, p := range ranked {
+		if err := a.log.add(id, kindCandidate, candidateData{Ref: p.Ref, Source: p.Source, Text: p.Text}); err != nil {
+			return nil, nil, err
+		}
+	}
+	// A small window keeps half of itself for the rest of the prompt and the answer.
+	budget := min(passageBudget, cfg.contextTokens()/2)
+	chosen, left := choose(ranked, budget)
+	selection := selectionData{Budget: budget, Left: left}
+	var user strings.Builder
+	user.WriteString("Passages:\n\n")
+	for i, p := range chosen {
+		selection.Chosen = append(selection.Chosen, p.Ref)
+		user.WriteString(p.block(i + 1))
+	}
+	if len(chosen) == 0 {
+		user.WriteString("(none)\n\n")
+	}
+	fmt.Fprintf(&user, "Question: %s", question)
+	if err := a.log.add(id, kindSelection, selection); err != nil {
+		return nil, nil, err
+	}
+	return []message{{Role: "system", Content: instructions}, {Role: "user", Content: user.String()}}, chosen, nil
+}
+
+// sourceList names the passages by the numbers the answer cites them with.
+func sourceList(chosen []passage) string {
+	if len(chosen) == 0 {
+		return "[no passages were found]\n"
+	}
+	var b strings.Builder
+	for i, p := range chosen {
+		fmt.Fprintf(&b, "[%d] %s\n", i+1, p.Ref)
+	}
+	return b.String()
 }
 
 // answered is the record of a reply, whole or not.

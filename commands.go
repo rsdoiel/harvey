@@ -35,6 +35,7 @@ func (a *app) settings() (config, error) {
 // scripts.
 func (a *app) commands() []repl.Verb {
 	return []repl.Verb{
+		{Name: "ask", Args: "QUESTION...", Help: "ask a question, as a line without a command does", Run: a.ask},
 		{Name: "help", Args: "[NAME]", Help: "show the help, or tell about one command", Run: help},
 		{Name: "model", Args: "[NAME]", Help: "list the installed models, or choose one", Run: a.model},
 		{Name: "version", Help: "show the version", Run: fixed("version", versionText)},

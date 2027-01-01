@@ -17,7 +17,9 @@ repository, or a person who checks it by reading.
 - **Command line**: on the screen and in a script, a line that starts with one `/`.
 - **Settings file** (`loadConfig`): `agents/harvey.yaml` in the current directory.
 - **Server** (`ollamaURL`): Ollama on this machine, at `http://127.0.0.1:11434`.
-- **Question**: a line that is not a command line and is not blank.
+- **Question**: a line that is not a command line and is not blank, or the words given to `/ask`.
+- **Material**: the index sets named by the `sets` setting, and the knowledge base (`kbPath`), `agents/knowledge.db` in the current directory.
+- **Passage** (`passage`): a section of a page or record, or an observation.
 - **Chosen model**: the one named by `/model`, else the `model` setting.
 - **Session log** (`sessionLog`): the record of one run, one JSON object to a line, in
   `agents/sessions/` under the current directory.
@@ -49,7 +51,7 @@ repository, or a person who checks it by reading.
 
 - R-008: A missing settings file, or one that sets nothing, MUST be accepted.
   Proof: test `TestConfigAccepted`
-- R-009: A settings file with any key but `model` and `context_tokens`, a value of the wrong kind, a `context_tokens` below 1, or text that is not one YAML document MUST exit 78 before any line is run. `help`, `version` and `license` from the shell MUST still work.
+- R-009: A settings file with any key but `model`, `context_tokens` and `sets`, a value of the wrong kind, a `context_tokens` below 1, or text that is not one YAML document MUST exit 78 before any line is run. `help`, `version` and `license` from the shell MUST still work.
   Proof: test `TestConfigWrong`
   Proof: test `TestShellModelReadsTheSettings`
 - R-010: A settings file that may not be read MUST exit 77, and one that cannot be read for another reason MUST exit 74.
@@ -57,7 +59,7 @@ repository, or a person who checks it by reading.
 
 ### Questions
 
-- R-011: A question, including a line that starts with `//` less one `/`, MUST be sent to the chosen model by itself, and its answer written to the output.
+- R-011: A question, including a line that starts with `//` less one `/`, MUST be sent to the chosen model, by itself when there is no material, and its answer written to the output.
   Proof: test `TestQuestionIsAnswered`
 - R-012: Every request MUST set the context window, to `context_tokens` or else 8192, and MUST tell the server to refuse a prompt that does not fit rather than cut it.
   Proof: test `TestQuestionIsAnswered`
@@ -69,6 +71,27 @@ repository, or a person who checks it by reading.
   Proof: test `TestAnswerHasNoControlCharacters`
 - R-015: A question with no chosen model MUST exit 78 without calling the server.
   Proof: test `TestNoModelChosen`
+
+### Passages
+
+- R-029: `/ask` MUST treat its words as a question, and with none MUST exit 2.
+  Proof: test `TestQuestionWithPassages`
+  Proof: test `TestAskNeedsAQuestion`
+- R-030: With material, harvey MUST search it for any of the question's words, leaving out common words.
+  Proof: test `TestQueryWords`
+  Proof: test `TestQuestionWithPassages`
+- R-031: A page or record MUST be cut at its headings and bold paragraph labels, not inside fenced code.
+  Proof: test `TestSections`
+- R-032: Passages MUST be chosen best first within a budget of 4000 tokens, or half the window when that is less, with at most two from one document and each at most 1000 tokens. A passage with none of the words in its own text MUST NOT be chosen.
+  Proof: test `TestSelectionKeepsToTheBudget`
+- R-033: A question with material MUST be sent with the numbered passages, or word that there are none, and with instructions to cite them and to say when they do not answer.
+  Proof: test `TestQuestionWithPassages`
+  Proof: test `TestNothingFoundIsSaidToTheModel`
+- R-034: An answer to such a question MUST be followed by the reference of each numbered passage, or word that none was found.
+  Proof: test `TestQuestionWithPassages`
+  Proof: test `TestNothingFoundIsSaidToTheModel`
+- R-035: An index set that cannot be read MUST exit 66, and nothing MUST be sent.
+  Proof: test `TestUnknownSetIsNoInput`
 
 ### Models
 
@@ -110,7 +133,8 @@ repository, or a person who checks it by reading.
   Proof: test `TestLogThatCannotBeWritten`
   Proof: test `TestLogLostDuringAnAnswer`
   Proof: test `TestFailedWriteStartsANewLog`
-- R-027: The events `search`, `candidate`, `selection` and `verdict` MUST be read back as written, a candidate with the whole of its passage. Nothing writes them yet.
+- R-027: The events `search`, `candidate`, `selection` and `verdict` MUST be read back as written, a candidate with the whole of its passage. A question with material MUST log each search, each candidate, and what was chosen and left out, before its `prompt`. Nothing writes `verdict` yet.
   Proof: test `TestEveryKindIsReadBack`
+  Proof: test `TestQuestionWithPassages`
 - R-028: Reading a log MUST leave out a last line that was not finished, and MUST refuse a bad line or another version of the schema.
   Proof: test `TestReadingADamagedLog`

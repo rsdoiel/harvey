@@ -6,9 +6,11 @@ apply; this file adds what is particular to harvey.
 ## State
 
 v0.0.21 is a rewrite that starts from an empty tree. So far it has `help`, `version`, `license`,
-`/model`, the settings file, the three ways of running a command, and it sends a question to Ollama
-by itself: nothing is searched or selected yet. Each question is recorded in `agents/sessions/`
-(`eventlog.go`).
+`/model`, `/ask`, the settings file and the three ways of running a command. A question is searched
+for in the named `cmarkfind` sets and `agents/knowledge.db` (`sources.go`), passages are cut and
+chosen within a budget (`passages.go`), and they are sent to Ollama with it (`ask.go`). Each step is
+recorded in `agents/sessions/` (`eventlog.go`). `TestQuestionSet` checks a question file against a
+workspace without a model.
 `SPEC.md` says what it does. `make` builds `bin/harvey` and `make test` runs the tests. The release
 scripts are carried over from v0.0.20 and have not been tried on the new layout.
 

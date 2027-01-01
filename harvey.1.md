@@ -23,8 +23,13 @@ harvey
 
 harvey sends a question to a model running under Ollama on this machine and
 writes the answer, then a line with the tokens used, the size of the context
-window and the time taken. Each question is sent by itself: the model sees
-nothing of the ones before it, and nothing of your files yet.
+window and the time taken. The model sees nothing of the questions before.
+
+Before a question is sent, harvey looks for its words in the cmarkfind index
+sets named in the settings and in the knowledge base. It sends the sections that
+match best, up to about 4000 tokens, asks the model to cite them and to say when
+they do not answer, and lists them after the answer by the numbers it was given.
+With no set named and no knowledge base, the question is sent by itself.
 
 The model is set in agents/harvey.yaml or chosen with /model. A choice made with
 /model lasts until harvey ends, so "harvey model NAME" in the shell only checks
@@ -43,6 +48,9 @@ name is a verb of harvey, without the "/". Any other line is a question. A line
 that starts with "//" is a question that starts with "/".
 
 A script stops at the first line that fails.
+
+/ask QUESTION...
+: ask a question, as a line without a command does
 
 /help [NAME]
 : show the help, or tell about one command
@@ -80,6 +88,16 @@ agents/harvey.yaml
     : the size of the context window, prompt and answer together; 8192 if not
       set. A question that does not fit is refused, not cut.
 
+    sets
+    : a list of cmarkfind index sets to search, such as [blog]. Their pages are
+      read from disk for a set of a folder made with "cmarkfind indexer build
+      -name"; for any other set only the text the search gives is used. A set
+      is as current as its last build.
+
+agents/knowledge.db
+: the knowledge base kb keeps, in the current directory. Its records and
+  observations are searched when it is there.
+
 # EXIT STATUS
 
 0
@@ -89,11 +107,11 @@ agents/harvey.yaml
 : bad command line or command
 
 65
-: the question is longer than the context window, or the server's reply is not
-  what was expected
+: the question is longer than the context window, the server's reply is not what
+  was expected, or the knowledge base cannot be searched
 
 66
-: the model is not installed
+: the model is not installed, or an index set cannot be read
 
 69
 : Ollama cannot be reached, or it failed

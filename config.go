@@ -22,8 +22,9 @@ const defaultContextTokens = 8192
 
 // config is what the settings file may set.
 type config struct {
-	Model         string `yaml:"model"`
-	ContextTokens *int   `yaml:"context_tokens"`
+	Model         string   `yaml:"model"`
+	ContextTokens *int     `yaml:"context_tokens"`
+	Sets          []string `yaml:"sets"` // cmarkfind index sets to search
 }
 
 // contextTokens is the size of the context window.
