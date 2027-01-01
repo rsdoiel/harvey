@@ -66,7 +66,7 @@ window and the time taken. The model sees nothing of the questions before.
 
 Before a question is sent, harvey looks for its words in the cmarkfind index
 sets named in the settings and in the knowledge base. It sends the sections that
-match best, up to about 4000 tokens, asks the model to cite them and to say when
+match best, up to about 1500 tokens, asks the model to cite them and to say when
 they do not answer, and lists them after the answer by the numbers it was given.
 With no set named and no knowledge base, the question is sent by itself.
 

@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	passageBudget = 4000 // tokens of passages in one prompt
+	passageBudget = 1500 // tokens of passages in one prompt
 	passageTokens = 1000 // the most one passage may be
 	perDocument   = 2    // the most passages from one document
 	candidates    = 30   // the most passages that are considered

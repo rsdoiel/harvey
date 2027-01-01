@@ -82,7 +82,7 @@ repository, or a person who checks it by reading.
   Proof: test `TestQuestionWithPassages`
 - R-031: A page or record MUST be cut at its headings and bold paragraph labels, not inside fenced code.
   Proof: test `TestSections`
-- R-032: Passages MUST be chosen best first within a budget of 4000 tokens, or half the window when that is less, with at most two from one document and each at most 1000 tokens. A passage with none of the words in its own text MUST NOT be chosen.
+- R-032: Passages MUST be chosen best first within a budget of 1500 tokens, or half the window when that is less, with at most two from one document and each at most 1000 tokens. A passage with none of the words in its own text MUST NOT be chosen.
   Proof: test `TestSelectionKeepsToTheBudget`
 - R-033: A question with material MUST be sent with the numbered passages, or word that there are none, and with instructions to cite them and to say when they do not answer.
   Proof: test `TestQuestionWithPassages`
