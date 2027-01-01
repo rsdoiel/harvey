@@ -2,21 +2,40 @@ package harvey
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/rsdoiel/repl"
 )
 
 const prefix = "/"
 
+// app is one run of harvey: what it has read and what has been chosen.
+type app struct {
+	cfg *config // nil until the settings file is read
+	use string  // the model chosen with /model
+}
+
+func newApp() *app { return &app{} }
+
+// settings reads the settings file, once.
+func (a *app) settings() (config, error) {
+	if a.cfg == nil {
+		cfg, err := loadConfig(configPath)
+		if err != nil {
+			return cfg, err
+		}
+		a.cfg = &cfg
+	}
+	return *a.cfg, nil
+}
+
 // commands is the one table of harvey's commands, for the shell, the screen and
 // scripts.
-func commands() []repl.Verb {
+func (a *app) commands() []repl.Verb {
 	return []repl.Verb{
 		{Name: "help", Args: "[NAME]", Help: "show the help, or tell about one command", Run: help},
+		{Name: "model", Args: "[NAME]", Help: "list the installed models, or choose one", Run: a.model},
 		{Name: "version", Help: "show the version", Run: fixed("version", versionText)},
 		{Name: "license", Help: "show the license", Run: fixed("license", LicenseText)},
 	}
@@ -24,23 +43,15 @@ func commands() []repl.Verb {
 
 // registry makes the registry of the command table. Its help replaces the
 // registry's own.
-func registry() *repl.Registry {
+func (a *app) registry() *repl.Registry {
 	reg := repl.NewRegistry(prefix)
-	for _, v := range commands() {
+	for _, v := range a.commands() {
 		reg.Add(v)
 	}
 	return reg
 }
 
 var versionText = fmt.Sprintf("%s %s %s\n", appName, Version, ReleaseHash)
-
-// answer is given the lines that are not commands.
-func answer(_ context.Context, _ *repl.Session, line string) error {
-	if strings.TrimSpace(line) == "" {
-		return nil
-	}
-	return repl.WithExitCode(exitNegative, errors.New("answering questions is not built yet"))
-}
 
 // fixed is a verb that takes no arguments and writes text.
 func fixed(name, text string) repl.VerbHandler {

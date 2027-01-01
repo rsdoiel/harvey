@@ -19,7 +19,8 @@ func workspace(t *testing.T, text string) {
 }
 
 func TestConfigAccepted(t *testing.T) {
-	for _, text := range []string{"", "# nothing\n", "{}\n", "---\n", "~\n"} {
+	for _, text := range []string{"", "# nothing\n", "{}\n", "---\n", "~\n",
+		"model: llama3\n", "context_tokens: 2048\n", "model:\n"} {
 		workspace(t, text)
 		if r := shell("/version\n"); r.code != 0 {
 			t.Errorf("%q: %+v", text, r)
@@ -29,7 +30,10 @@ func TestConfigAccepted(t *testing.T) {
 
 func TestConfigWrong(t *testing.T) {
 	for _, text := range []string{
-		"model: llama3\n",
+		"nosuch: 1\n",
+		"context_tokens: 0\n",
+		"context_tokens: many\n",
+		"model: [a]\n",
 		"- a\n",
 		"a word\n",
 		"a: [\n",

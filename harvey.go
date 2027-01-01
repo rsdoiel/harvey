@@ -44,16 +44,17 @@ func run(ctx context.Context, args []string, in io.Reader, out io.Writer) error 
 	if err != nil {
 		return repl.WithExitCode(exitUsage, err)
 	}
+	a := newApp()
 	if len(words) > 0 {
-		return registry().Do(ctx, repl.NewSession(ctx, out), words[0], words[1:])
+		return a.registry().Do(ctx, repl.NewSession(ctx, out), words[0], words[1:])
 	}
-	if err := loadConfig(configPath); err != nil {
+	if _, err := a.settings(); err != nil {
 		return err
 	}
 	if isTerminal(in) && isTerminal(out) {
-		return screen(ctx)
+		return a.screen(ctx)
 	}
-	return registry().Script(ctx, repl.NewSession(ctx, out), in, answer, nil)
+	return a.registry().Script(ctx, repl.NewSession(ctx, out), in, a.answer, nil)
 }
 
 // commandLine reads the options. An option that has a verb of the same name

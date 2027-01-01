@@ -3,7 +3,7 @@
 harvey is a terminal tool, written in Go, for working with small language models run locally by
 [Ollama](https://ollama.com).
 
-**It is being rewritten. `main` builds, but it cannot answer questions yet.** v0.0.20 is the latest
+**It is being rewritten. `main` sends a question to a model, but does not yet search your files.** v0.0.20 is the latest
 [release](https://github.com/rsdoiel/harvey/releases), and its source is on the
 [`experiment-2026`](https://github.com/rsdoiel/harvey/tree/experiment-2026) branch.
 

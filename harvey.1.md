@@ -21,7 +21,16 @@ harvey
 
 # DESCRIPTION
 
-harvey is being rewritten. It does not answer questions yet.
+harvey sends a question to a model running under Ollama on this machine and
+writes the answer, then a line with the tokens used, the size of the context
+window and the time taken. Each question is sent by itself: the model sees
+nothing of the ones before it, and nothing of your files yet.
+
+The model is set in agents/harvey.yaml or chosen with /model. A choice made with
+/model lasts until harvey ends, so "harvey model NAME" in the shell only checks
+that the model is installed.
+
+Ctrl+C ends a question from a script.
 
 With no verb and a terminal, harvey opens its screen, where Ctrl+D on an empty
 line quits. When its input or output is not a terminal, harvey runs the input
@@ -37,6 +46,9 @@ A script stops at the first line that fails.
 
 /help [NAME]
 : show the help, or tell about one command
+
+/model [NAME]
+: list the installed models, or choose one
 
 /version
 : show the version
@@ -58,26 +70,42 @@ A script stops at the first line that fails.
 # FILES
 
 agents/harvey.yaml
-: the settings, in the current directory. It may be missing. There are no
-  settings yet, so a file that has any is wrong. help, version and license do
-  not read it.
+: the settings, in the current directory. It may be missing, and help, version
+  and license do not read it. Anything but these keys is wrong:
+
+    model
+    : the model questions are sent to
+
+    context_tokens
+    : the size of the context window, prompt and answer together; 8192 if not
+      set. A question that does not fit is refused, not cut.
 
 # EXIT STATUS
 
 0
 : success
 
-1
-: a question was asked, and answering is not built yet
-
 2
 : bad command line or command
 
+65
+: the question is longer than the context window, or the server's reply is not
+  what was expected
+
+66
+: the model is not installed
+
+69
+: Ollama cannot be reached, or it failed
+
 74
-: a read or write failed
+: a read or write failed, or the reply ended early
+
+75
+: a question was interrupted
 
 77
 : agents/harvey.yaml may not be read
 
 78
-: agents/harvey.yaml is wrong
+: agents/harvey.yaml is wrong, or no model is chosen

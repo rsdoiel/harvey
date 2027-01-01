@@ -16,6 +16,9 @@ repository, or a person who checks it by reading.
 - **Script** (`repl.Registry.Script`): lines read from standard input and run as if typed.
 - **Command line**: on the screen and in a script, a line that starts with one `/`.
 - **Settings file** (`loadConfig`): `agents/harvey.yaml` in the current directory.
+- **Server** (`ollamaURL`): Ollama on this machine, at `http://127.0.0.1:11434`.
+- **Question**: a line that is not a command line and is not blank.
+- **Chosen model**: the one named by `/model`, else the `model` setting.
 
 ## Requirements
 
@@ -28,8 +31,8 @@ repository, or a person who checks it by reading.
 - R-003: An unknown command, an unknown option or a wrong argument MUST exit 2, with a one line error and no result.
   Proof: test `TestThreeWays`
   Proof: test `TestBadCommandLine`
-- R-004: A line that is not a command, including one that starts with `//`, MUST exit 1 saying that answering is not built. A blank line MUST do nothing.
-  Proof: test `TestPlainLineIsNotAnsweredYet`
+- R-004: A blank line MUST do nothing.
+  Proof: test `TestBlankLine`
 - R-005: A result that cannot be written MUST exit 74.
   Proof: test `TestWriteFailureIsIO`
 
@@ -44,7 +47,46 @@ repository, or a person who checks it by reading.
 
 - R-008: A missing settings file, or one that sets nothing, MUST be accepted.
   Proof: test `TestConfigAccepted`
-- R-009: A settings file that has any setting, or is not valid YAML, MUST exit 78 before any line is run. `help`, `version` and `license` from the shell MUST still work.
+- R-009: A settings file with any key but `model` and `context_tokens`, a value of the wrong kind, a `context_tokens` below 1, or text that is not one YAML document MUST exit 78 before any line is run. `help`, `version` and `license` from the shell MUST still work.
   Proof: test `TestConfigWrong`
+  Proof: test `TestShellModelReadsTheSettings`
 - R-010: A settings file that may not be read MUST exit 77, and one that cannot be read for another reason MUST exit 74.
   Proof: test `TestConfigNotReadable`
+
+### Questions
+
+- R-011: A question, including a line that starts with `//` less one `/`, MUST be sent to the chosen model by itself, and its answer written to the output.
+  Proof: test `TestQuestionIsAnswered`
+- R-012: Every request MUST set the context window, to `context_tokens` or else 8192, and MUST tell the server to refuse a prompt that does not fit rather than cut it.
+  Proof: test `TestQuestionIsAnswered`
+  Proof: test `TestContextTokensSetting`
+- R-013: An answer MUST be followed by a line with the model, the prompt and answer tokens, the window and the times. It MUST say when the answer was cut off.
+  Proof: test `TestQuestionIsAnswered`
+  Proof: test `TestAnswerCutOffIsSaid`
+- R-014: Control characters in an answer, other than new line and tab, MUST NOT be written.
+  Proof: test `TestAnswerHasNoControlCharacters`
+- R-015: A question with no chosen model MUST exit 78 without calling the server.
+  Proof: test `TestNoModelChosen`
+
+### Models
+
+- R-016: `/model` MUST list the installed models by name, with the chosen one marked.
+  Proof: test `TestModelCommand`
+- R-017: `/model NAME` MUST choose an installed model until harvey ends. A name without a tag means `latest`.
+  Proof: test `TestModelCommand`
+  Proof: test `TestModelChoiceLasts`
+
+### Failures
+
+- R-018: A server that cannot be reached, or that fails, MUST exit 69.
+  Proof: test `TestServerNotReachable`
+  Proof: test `TestServerFailures`
+- R-019: A model that is not installed MUST exit 66.
+  Proof: test `TestModelCommand`
+  Proof: test `TestServerFailures`
+- R-020: A prompt refused as too long, or a reply that is not what was expected, MUST exit 65. A reply that ends before the answer is complete, or an answer that cannot be written, MUST exit 74.
+  Proof: test `TestServerFailures`
+  Proof: test `TestAnswerWriteFailureIsIO`
+- R-021: A cancelled question, from the screen or by Ctrl+C in a script, MUST exit 75.
+  Proof: test `TestCancelledQuestion`
+  Proof: test `TestCtrlCEndsAQuestion`

@@ -5,8 +5,9 @@ apply; this file adds what is particular to harvey.
 
 ## State
 
-v0.0.21 is a rewrite that starts from an empty tree. So far there is a skeleton: `help`, `version`,
-`license`, the settings file check and the three ways of running a command. It answers no questions.
+v0.0.21 is a rewrite that starts from an empty tree. So far it has `help`, `version`, `license`,
+`/model`, the settings file, the three ways of running a command, and it sends a question to Ollama
+by itself: nothing is searched or selected yet.
 `SPEC.md` says what it does. `make` builds `bin/harvey` and `make test` runs the tests. The release
 scripts are carried over from v0.0.20 and have not been tried on the new layout.
 

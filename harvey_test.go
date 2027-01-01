@@ -26,7 +26,8 @@ func shell(input string, args ...string) result {
 func onScreen(line string) result {
 	var out bytes.Buffer
 	ctx := context.Background()
-	err := registry().Handler(answer)(ctx, repl.NewSession(ctx, &out), line)
+	a := newApp()
+	err := a.registry().Handler(a.answer)(ctx, repl.NewSession(ctx, &out), line)
 	errw := ""
 	if err != nil {
 		errw = err.Error()
@@ -107,17 +108,10 @@ func TestBadCommandLine(t *testing.T) {
 	}
 }
 
-func TestPlainLineIsNotAnsweredYet(t *testing.T) {
+func TestBlankLine(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, line := range []string{"what is a Púca?", "//version"} {
-		for way, r := range map[string]result{"screen": onScreen(line), "script": shell(line + "\n")} {
-			if r.code != 1 || r.out != "" || !strings.Contains(r.errw, "not built yet") {
-				t.Errorf("%s %q: %+v", way, line, r)
-			}
-		}
-	}
-	if r := onScreen("  "); r.code != 0 {
-		t.Errorf("blank line: %+v", r)
+	if r := onScreen("  "); r != (result{}) {
+		t.Errorf("%+v", r)
 	}
 }
 
