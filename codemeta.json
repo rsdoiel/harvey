@@ -23,18 +23,16 @@
   "softwareRequirements": [
     "Go >= 1.27.5",
     "Ollama plus Ollama models",
-    "kb (github.com/rsdoiel/knowledge) >= 0.0.34",
-    "github.com/rsdoiel/fountain >= 1.0.6",
-    "github.com/rsdoiel/termlib >= 0.0.12"
+    "kb (github.com/rsdoiel/knowledge) >= 0.0.34"
   ],
   "softwareSuggestions": [
     "CMTools >= 0.0.45",
     "Pandoc >= 3.9",
     "GNU Make >= 3.8"
   ],
-  "version": "0.0.20",
+  "version": "0.0.21",
   "developmentStatus": "active",
   "issueTracker": "https://github.com/rsdoiel/harvey/issues",
-  "releaseNotes": "Recalled knowledge names what it rests on. When harvey injects an observation, record or document match from the knowledge base, it adds a `Cited:` list of the works that row cites (title and identifier); a retracted source is marked RETRACTED with its note, and the row is kept so the model does not lean on it and you hear about it. Rows that cite nothing are unchanged.\n\nharvey now requires knowledge v0.0.25 (was v0.0.20), which also takes fountain v1.0.3.",
+  "releaseNotes": "In development: a rewrite of harvey. There is no working build yet; v0.0.20 is the latest release.",
   "copyrightHolder": "R. S. Doiel"
 }
