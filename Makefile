@@ -8,7 +8,7 @@ PROJECT = harvey
 
 GIT_GROUP = rsdoiel
 
-PROGRAMS = harvey assay
+PROGRAMS = harvey
 
 RELEASE_DATE = $(shell date +%Y-%m-%d)
 
@@ -26,7 +26,7 @@ DOCS = $(shell ls -1 *.?.md)
 
 # version.go is left out: it has a rule (cmt, under generate), and listing it
 # here would make every build run cmt through that rule.
-PACKAGE = $(filter-out version.go,$(shell ls -1 *.go))
+PACKAGE = $(filter-out version.go,$(shell ls -1 *.go cmd/*/*.go))
 
 VERSION = $(shell grep '"version":' codemeta.json | cut -d\"  -f 4)
 
@@ -94,7 +94,7 @@ about.md: .FORCE
 
 
 test: $(PACKAGE)
-	go test
+	go test ./...
 
 # test-models runs the live model tests against whatever model systems this
 # machine has (Ollama, hailo-ollama). A missing system

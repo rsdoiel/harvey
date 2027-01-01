@@ -8,9 +8,11 @@ PROJECT = harvey
 
 PANDOC = $(shell which pandoc)
 
-MD_PAGES = $(shell ls -1 *.md)
+NO_PUBLISH = TODO.md SPEC.md
 
-HTML_PAGES = $(shell ls -1 *.md | sed -E 's/\.md/\.html/g')
+MD_PAGES = $(filter-out $(NO_PUBLISH),$(shell ls -1 *.md))
+
+HTML_PAGES = $(MD_PAGES:.md=.html)
 
 build: $(HTML_PAGES) $(MD_PAGES)
 

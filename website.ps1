@@ -9,7 +9,7 @@ Write-Output "Building website for ${project}"
 $pandoc = Get-Command pandoc | Select-Object -ExpandProperty Source
 
 # Get all markdown files except 'nav.md'
-$mdPages = Get-ChildItem -Filter *.md | Where-Object { $_.Name -ne "nav.md" }
+$mdPages = Get-ChildItem -Filter *.md | Where-Object { $_.Name -notin @("nav.md", "TODO.md", "SPEC.md") }
 
 # Generate HTML page names from markdown files
 $htmlPages = $mdPages | ForEach-Object { [System.IO.Path]::ChangeExtension($_.Name, ".html") }
