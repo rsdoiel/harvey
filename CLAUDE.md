@@ -8,7 +8,7 @@ apply; this file adds what is particular to harvey.
 v0.0.21 is a rewrite that starts from an empty tree. So far it has `help`, `version`, `license`,
 `/model`, `/ask`, the settings file and the three ways of running a command. A question is searched
 for in the named `cmarkfind` sets and `agents/knowledge.db` (`sources.go`), passages are cut and
-chosen within a budget (`passages.go`), and they are sent to Ollama with it (`ask.go`). Each step is
+ranked by `passage` and chosen within a budget (`passages.go`), and they are sent to Ollama with it (`ask.go`). Each step is
 recorded in `agents/sessions/` (`eventlog.go`). `TestQuestionSet` checks a question file against a
 workspace without a model.
 `SPEC.md` says what it does. `make` builds `bin/harvey` and `make test` runs the tests. The release
@@ -64,3 +64,4 @@ editing come later.
 | `github.com/rsdoiel/knowledge` | decisions and observations (`kb`) |
 | `github.com/rsdoiel/cmarkfind` | search over Markdown |
 | `github.com/rsdoiel/markdownweb` | retrieving Markdown web content |
+| `github.com/rsdoiel/passage` | keywords, cutting and ranking; until v0.0.1 is public, from `../passage` through an uncommitted `go.work` |

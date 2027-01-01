@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/rsdoiel/passage"
 	"github.com/rsdoiel/repl"
 )
 
@@ -49,7 +50,7 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 		return err
 	}
 	messages := []message{{Role: "user", Content: line}}
-	var chosen []passage
+	var chosen []excerpt
 	material := hasMaterial(cfg)
 	if material {
 		if messages, chosen, err = a.prompt(ctx, cfg, id, line); err != nil {
@@ -93,8 +94,8 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 
 // prompt searches for a question, chooses passages and logs each step, and
 // gives the messages to send.
-func (a *app) prompt(ctx context.Context, cfg config, id, question string) ([]message, []passage, error) {
-	list := queryWords(question)
+func (a *app) prompt(ctx context.Context, cfg config, id, question string) ([]message, []excerpt, error) {
+	list := passage.Keywords(passage.Words(question), nil)
 	var f found
 	if len(list) > 0 {
 		var err error
@@ -134,7 +135,7 @@ func (a *app) prompt(ctx context.Context, cfg config, id, question string) ([]me
 }
 
 // sourceList names the passages by the numbers the answer cites them with.
-func sourceList(chosen []passage) string {
+func sourceList(chosen []excerpt) string {
 	if len(chosen) == 0 {
 		return "[no passages were found]\n"
 	}

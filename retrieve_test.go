@@ -11,40 +11,24 @@ import (
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/knowledge"
 	"github.com/rsdoiel/markdownweb/toc"
+	"github.com/rsdoiel/passage"
 )
-
-func TestQueryWords(t *testing.T) {
-	got := queryWords(`Why don't I ship "signed" binaries, and why SQLite?`)
-	want := []string{"ship", "signed", "binaries", "sqlite"}
-	if !slices.Equal(got, want) {
-		t.Errorf("%q, not %q", got, want)
-	}
-	if q := orQuery(want[:2]); q != `"ship" OR "signed"` {
-		t.Errorf("query %q", q)
-	}
-}
-
-func TestSections(t *testing.T) {
-	src := "---\ntitle: Otters\n---\n\nintro\n\n## Food\n\nfish\n\n```\n## not a heading\n```\n\n**Rationale.** because\n"
-	title, got := sections(src)
-	want := []section{{"", "intro"}, {"Food", "fish\n\n```\n## not a heading\n```"}, {"Rationale", "because"}}
-	if title != "Otters" || !slices.Equal(got, want) {
-		t.Errorf("%q %q", title, got)
-	}
-}
 
 func TestSelectionKeepsToTheBudget(t *testing.T) {
 	long := strings.Repeat("filler words here.\n\n", 600) + "the otter eats fish."
-	pool := []passage{
-		{Ref: "a#1", Doc: "a", Text: long},
-		{Ref: "a#2", Doc: "a", Text: "otter fish"},
-		{Ref: "a#3", Doc: "a", Text: "otter fish again"},
-		{Ref: "b", Doc: "b", Text: "an otter, briefly"},
-		{Ref: "c", Doc: "c", Text: "nothing of the kind"},
-		{Ref: "d", Doc: "d", Title: "Otter fish", Text: "By R. S. Doiel"},
+	note := func(ref, doc, title, text string) excerpt {
+		return excerpt{passage.Section{Ref: ref, Doc: doc, Title: title, Text: text}, "notes"}
+	}
+	pool := []excerpt{
+		note("a#1", "a", "", long),
+		note("a#2", "a", "", "otter fish"),
+		note("a#3", "a", "", "otter fish again"),
+		note("b", "b", "", "an otter, briefly"),
+		note("c", "c", "", "nothing of the kind"),
+		note("d", "d", "Otter fish", "By R. S. Doiel"),
 	}
 	ranked := rank([]string{"otter", "fish"}, pool)
-	if slices.ContainsFunc(ranked, func(p passage) bool { return p.Ref == "c" || p.Ref == "d" }) {
+	if slices.ContainsFunc(ranked, func(p excerpt) bool { return p.Ref == "c" || p.Ref == "d" }) {
 		t.Error("a passage with none of the words was ranked")
 	}
 	for _, p := range ranked {

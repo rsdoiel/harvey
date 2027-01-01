@@ -80,6 +80,8 @@ repository, or a person who checks it by reading.
 - R-030: With material, harvey MUST search it for any of the question's words, leaving out common words.
   Proof: test `TestQueryWords`
   Proof: test `TestQuestionWithPassages`
+- R-036: A run of Chinese or Japanese in a question MUST be searched for as overlapping pairs of characters.
+  Proof: test `TestChineseQuestionFindsAPassage`
 - R-031: A page or record MUST be cut at its headings and bold paragraph labels, not inside fenced code.
   Proof: test `TestSections`
 - R-032: Passages MUST be chosen best first within a budget of 1500 tokens, or half the window when that is less, with at most two from one document and each at most 1000 tokens. A passage with none of the words in its own text MUST NOT be chosen.

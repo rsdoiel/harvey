@@ -2,6 +2,7 @@ package harvey
 
 import (
 	"context"
+	"github.com/rsdoiel/passage"
 	"os"
 	"slices"
 	"strings"
@@ -43,7 +44,7 @@ func TestQuestionSet(t *testing.T) {
 	}
 	wanted, ranked, selected := 0, 0, 0
 	for _, q := range questions {
-		list := queryWords(q.Question)
+		list := passage.Keywords(passage.Words(q.Question), nil)
 		f, err := search(context.Background(), cfg, list)
 		if err != nil {
 			t.Fatal(err)
@@ -56,7 +57,7 @@ func TestQuestionSet(t *testing.T) {
 		}
 		t.Logf("Q%d %q: %d passages of sections %d, ~%d tokens chosen %d", q.ID, q.Question, len(candidates), len(f.passages), size, len(chosen))
 		for _, s := range q.Sources {
-			match := func(p passage) bool { return strings.HasPrefix(p.Ref, s.Ref) && strings.Contains(p.Text, s.Has) }
+			match := func(p excerpt) bool { return strings.HasPrefix(p.Ref, s.Ref) && strings.Contains(p.Text, s.Has) }
 			r, c := slices.IndexFunc(candidates, match)+1, slices.IndexFunc(chosen, match)+1
 			wanted++
 			if r > 0 {

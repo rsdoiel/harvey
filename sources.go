@@ -11,6 +11,7 @@ import (
 
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/knowledge"
+	"github.com/rsdoiel/passage"
 	"github.com/rsdoiel/repl"
 )
 
@@ -25,7 +26,7 @@ const hitsPerSource = 10
 // they hit.
 type found struct {
 	searches []searchData
-	passages []passage
+	passages []excerpt
 }
 
 // hasMaterial reports whether there is anything to search.
@@ -38,7 +39,7 @@ func hasMaterial(cfg config) bool {
 // words.
 func search(ctx context.Context, cfg config, list []string) (found, error) {
 	var f found
-	query := orQuery(list)
+	query := passage.Query(list)
 	if len(cfg.Sets) > 0 {
 		if err := f.sets(ctx, cfg.Sets, query); err != nil {
 			return f, err
@@ -55,24 +56,23 @@ func search(ctx context.Context, cfg config, list []string) (found, error) {
 // add cuts a document into sections and adds each as a passage. ref names the
 // document.
 func (f *found) add(source, ref, title, text string) {
-	own, list := sections(text)
-	if own != "" {
-		title = own
+	d := passage.Split(text)
+	if d.Title != "" {
+		title = d.Title
 	}
 	seen := map[string]int{}
-	for _, s := range list {
-		p := passage{Ref: ref, Doc: ref, Source: source, Title: title, Text: s.Body}
-		if s.Heading != "" {
-			slug := strings.Join(words(s.Heading), "-")
+	for _, part := range d.Parts {
+		p := passage.Section{Ref: ref, Doc: ref, Title: title, Heading: part.Heading, Text: part.Body}
+		if part.Heading != "" {
+			slug := anchor(part.Heading)
 			if seen[slug]++; seen[slug] > 1 {
 				slug = fmt.Sprintf("%s-%d", slug, seen[slug])
 			}
 			p.Ref += "#" + slug
-			if s.Heading != title {
-				p.Title = strings.TrimPrefix(title+" — "+s.Heading, " — ")
-			}
 		}
-		f.passages = append(f.passages, p)
+		if p.Text != "" {
+			f.passages = append(f.passages, excerpt{p, source})
+		}
 	}
 }
 
@@ -150,7 +150,7 @@ func (f *found) knowledge(query string) error {
 				return err
 			}
 			ref := fmt.Sprintf("kb observation %d", o.ID)
-			f.passages = append(f.passages, passage{Ref: ref, Doc: ref, Source: "kb", Title: hit.Label, Text: o.Body})
+			f.passages = append(f.passages, excerpt{passage.Section{Ref: ref, Doc: ref, Title: hit.Label, Text: o.Body}, "kb"})
 		}
 	}
 	return nil
