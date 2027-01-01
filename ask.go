@@ -2,6 +2,7 @@ package harvey
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -27,23 +28,52 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 		return repl.WithExitCode(exitConfig,
 			fmt.Errorf("no model is chosen: use %smodel NAME or set model in %s", prefix, configPath))
 	}
-	// Ctrl+C ends the request. The screen reads the key itself.
-	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
-	defer stop()
-	out := &answerWriter{w: s}
-	last, err := chat(ctx, chatRequest{
+	body, err := json.Marshal(chatRequest{
 		Model:    name,
 		Messages: []message{{Role: "user", Content: line}},
 		Options:  map[string]any{"num_ctx": cfg.contextTokens()},
 		Stream:   true,
-	}, out)
+	})
+	if err != nil {
+		return err
+	}
+	// The question and the prompt are in the log before the server has them.
+	id, err := a.log.question(line)
+	if err != nil {
+		return err
+	}
+	if err := a.log.add(id, kindPrompt, promptData{Request: body}); err != nil {
+		return err
+	}
+	// Ctrl+C ends the request. The screen reads the key itself.
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt)
+	defer stop()
+	out := &answerWriter{w: s}
+	var said strings.Builder
+	last, err := chat(ctx, body, io.MultiWriter(&said, out))
+	logged := a.log.add(id, kindAnswer, answered(said.String(), last, err))
 	if err != nil {
 		if out.open {
 			fmt.Fprintln(s) // the error starts its own line
 		}
 		return err
 	}
-	return out.finish(counts(name, cfg.contextTokens(), last))
+	if err := out.finish(counts(name, cfg.contextTokens(), last)); err != nil {
+		return err
+	}
+	return logged
+}
+
+// answered is the record of a reply, whole or not.
+func answered(text string, last chatChunk, err error) answerData {
+	d := answerData{Text: text, Status: repl.ExitCode(err), DoneReason: last.DoneReason}
+	if err != nil {
+		d.Error = err.Error()
+	}
+	if last.Done {
+		d.Usage = &last.tokenUse
+	}
+	return d
 }
 
 // counts is the line that follows an answer.

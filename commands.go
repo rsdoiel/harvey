@@ -14,6 +14,7 @@ const prefix = "/"
 type app struct {
 	cfg *config // nil until the settings file is read
 	use string  // the model chosen with /model
+	log sessionLog
 }
 
 func newApp() *app { return &app{} }

@@ -77,14 +77,10 @@ func models(ctx context.Context) ([]model, error) {
 	return tags.Models, nil
 }
 
-// chat sends req, writes the answer to w as it arrives and returns the last
-// line of the reply.
-func chat(ctx context.Context, req chatRequest, w io.Writer) (chatChunk, error) {
+// chat sends body, a chatRequest, writes the answer to w as it arrives and
+// returns the last line of the reply.
+func chat(ctx context.Context, body []byte, w io.Writer) (chatChunk, error) {
 	var chunk chatChunk
-	body, err := json.Marshal(req)
-	if err != nil {
-		return chunk, err
-	}
 	resp, err := request(ctx, http.MethodPost, "/api/chat", body)
 	if err != nil {
 		return chunk, err

@@ -19,6 +19,8 @@ repository, or a person who checks it by reading.
 - **Server** (`ollamaURL`): Ollama on this machine, at `http://127.0.0.1:11434`.
 - **Question**: a line that is not a command line and is not blank.
 - **Chosen model**: the one named by `/model`, else the `model` setting.
+- **Session log** (`sessionLog`): the record of one run, one JSON object to a line, in
+  `agents/sessions/` under the current directory.
 
 ## Requirements
 
@@ -90,3 +92,25 @@ repository, or a person who checks it by reading.
 - R-021: A cancelled question, from the screen or by Ctrl+C in a script, MUST exit 75.
   Proof: test `TestCancelledQuestion`
   Proof: test `TestCtrlCEndsAQuestion`
+
+### Session log
+
+- R-022: A run that asks a question MUST have its own log, which only its owner may read. A run that asks none MUST NOT make one.
+  Proof: test `TestEachRunHasItsOwnPrivateLog`
+  Proof: test `TestNoLogWithoutAQuestion`
+- R-023: Each question MUST be logged as `question`, `prompt` and `answer` events with one question id. The `question` and `prompt` events MUST be written before the request is sent.
+  Proof: test `TestPromptIsRebuiltFromTheLog`
+  Proof: test `TestPromptIsLoggedBeforeItIsSent`
+- R-024: The request body that was sent MUST be rebuilt from the log byte for byte.
+  Proof: test `TestPromptIsRebuiltFromTheLog`
+- R-025: The `answer` event MUST hold what the model said, as it said it, with the server's counts. An answer that failed MUST be logged with what had arrived, the exit code and the error.
+  Proof: test `TestQuestionAndAnswerAreLogged`
+  Proof: test `TestFailedAnswerIsLogged`
+- R-026: A log that cannot be written MUST exit 74, or 77 when permission is refused. When the `question` or `prompt` event cannot be written, nothing MUST be sent. Nothing MUST be added to a log after a write to it has failed.
+  Proof: test `TestLogThatCannotBeWritten`
+  Proof: test `TestLogLostDuringAnAnswer`
+  Proof: test `TestFailedWriteStartsANewLog`
+- R-027: The events `search`, `candidate`, `selection` and `verdict` MUST be read back as written, a candidate with the whole of its passage. Nothing writes them yet.
+  Proof: test `TestEveryKindIsReadBack`
+- R-028: Reading a log MUST leave out a last line that was not finished, and MUST refuse a bad line or another version of the schema.
+  Proof: test `TestReadingADamagedLog`
