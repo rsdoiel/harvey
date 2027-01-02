@@ -64,7 +64,7 @@ func (f *fake) serve(t *testing.T, h http.Handler) {
 }
 
 func TestQuestionIsAnswered(t *testing.T) {
-	want := "A spirit.\n[llama3.2:1b: 27 prompt + 3 answer tokens of 8192; load 6.2s, prompt 0.7s, answer 0.3s, 10.0 tok/s]\n"
+	want := "A spirit.\n[llama3.2:1b: 27 prompt + 3 answer tokens of 8192; load 6.2s, prompt 0.7s, answer 0.3s, 10.0 tok/s]\n" + markOffer
 	for line, sent := range map[string]string{"what is a Púca?": "what is a Púca?", "//version": "/version"} {
 		f := ollama(t)
 		workspace(t, "model: llama3.2:1b\n")

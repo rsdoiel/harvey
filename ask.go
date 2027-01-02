@@ -75,6 +75,10 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 	var said strings.Builder
 	last, err := chat(ctx, body, io.MultiWriter(&said, out))
 	logged := a.log.add(id, kindAnswer, answered(said.String(), last, err))
+	if logged == nil {
+		a.log.answered = id
+		logged = render(a.log.path, id)
+	}
 	if err != nil {
 		if out.open {
 			fmt.Fprintln(s) // the error starts its own line
@@ -85,6 +89,7 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 	if material {
 		tail = sourceList(chosen) + tail
 	}
+	tail += markOffer
 	if err := out.finish(tail); err != nil {
 		return err
 	}

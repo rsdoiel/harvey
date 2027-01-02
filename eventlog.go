@@ -98,6 +98,7 @@ type verdictData struct {
 type sessionLog struct {
 	path      string // "" until the first question
 	questions int
+	answered  string // the id of the last question with an answer
 }
 
 // question starts a question and returns its id.

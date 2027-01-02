@@ -89,6 +89,11 @@ that starts with "//" is a question that starts with "/".
 
 A script stops at the first line that fails.
 
+Each answer is also written as a Markdown file with what was sent to the model.
+/mark records how good it was; an answer you do not mark stays blank. /export
+writes questions and answers without the marks, for another model to judge. A
+SESSION is the name of a log without ".jsonl".
+
 %s# OPTIONS
 
 -h, --help
@@ -124,6 +129,10 @@ agents/knowledge.db
   observations are searched when it is there. Records that are superseded,
   rejected or cancelled are left out.
 
+agents/sessions/
+: one log for each run that asks a question, SESSION.jsonl, and one file for
+  each question, SESSION-N.md. Only their owner may read them.
+
 # EXIT STATUS
 
 0
@@ -137,7 +146,8 @@ agents/knowledge.db
   was expected, or the knowledge base cannot be searched
 
 66
-: the model is not installed, or an index set cannot be read
+: the model is not installed, an index set cannot be read, or there is nothing
+  to mark or export
 
 69
 : Ollama cannot be reached, or it failed

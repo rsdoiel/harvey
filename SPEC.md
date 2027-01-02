@@ -64,7 +64,7 @@ repository, or a person who checks it by reading.
 - R-012: Every request MUST set the context window, to `context_tokens` or else 8192, and MUST tell the server to refuse a prompt that does not fit rather than cut it.
   Proof: test `TestQuestionIsAnswered`
   Proof: test `TestContextTokensSetting`
-- R-013: An answer MUST be followed by a line with the model, the prompt and answer tokens, the window and the times. It MUST say when the answer was cut off.
+- R-013: An answer MUST be followed by a line with the model, the prompt and answer tokens, the window and the times, and then by a line offering a mark. It MUST say when the answer was cut off.
   Proof: test `TestQuestionIsAnswered`
   Proof: test `TestAnswerCutOffIsSaid`
 - R-014: Control characters in an answer, other than new line and tab, MUST NOT be written.
@@ -106,6 +106,23 @@ repository, or a person who checks it by reading.
   Proof: test `TestModelCommand`
   Proof: test `TestModelChoiceLasts`
 
+### Marking and reading
+
+- R-038: `/mark 1`, `2` or `3` MUST log a `verdict` of good, partly or wrong, with any words after it as the note, for the last answer of the run, or else the last answer in the log written last. An answer not marked has no `verdict`.
+  Proof: test `TestMarkMarksTheLastAnswer`
+  Proof: test `TestMarkFromTheShellMarksTheLogWrittenLast`
+- R-039: `/mark` with no mark or another one MUST exit 2, with no answer to mark MUST exit 66, and on a log whose last line is unfinished MUST exit 65 and leave it as it is.
+  Proof: test `TestMarkNeedsAMarkAndAnAnswer`
+  Proof: test `TestMarkLeavesAnUnfinishedLogAlone`
+- R-040: Each answer, whole or failed, MUST be written as a Markdown file beside its log, which only its owner may read, with the question, what was sent to the model and what came back. Marking it MUST write the file again with the mark and note.
+  Proof: test `TestEachQuestionIsRendered`
+  Proof: test `TestRenderedWithWhatWasSent`
+  Proof: test `TestFailedAnswerIsRendered`
+- R-041: `/export` MUST write every marked question, or with sessions named every question in them, as Markdown with no mark or note.
+  Proof: test `TestExportHidesTheMarks`
+- R-042: `/export` with nothing to write, or a session that has no log, MUST exit 66, and a session name that is a path MUST exit 2.
+  Proof: test `TestExportNeedsSomethingToExport`
+
 ### Failures
 
 - R-018: A server that cannot be reached, or that fails, MUST exit 69.
@@ -138,7 +155,7 @@ repository, or a person who checks it by reading.
   Proof: test `TestLogThatCannotBeWritten`
   Proof: test `TestLogLostDuringAnAnswer`
   Proof: test `TestFailedWriteStartsANewLog`
-- R-027: The events `search`, `candidate`, `selection` and `verdict` MUST be read back as written, a candidate with the whole of its passage. A question with material MUST log each search, each candidate, and what was chosen and left out, before its `prompt`. Nothing writes `verdict` yet.
+- R-027: The events `search`, `candidate`, `selection` and `verdict` MUST be read back as written, a candidate with the whole of its passage. A question with material MUST log each search, each candidate, and what was chosen and left out, before its `prompt`.
   Proof: test `TestEveryKindIsReadBack`
   Proof: test `TestQuestionWithPassages`
 - R-028: Reading a log MUST leave out a last line that was not finished, and MUST refuse a bad line or another version of the schema.

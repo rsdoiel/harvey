@@ -6,11 +6,12 @@ apply; this file adds what is particular to harvey.
 ## State
 
 v0.0.21 is a rewrite that starts from an empty tree. So far it has `help`, `version`, `license`,
-`/model`, `/ask`, the settings file and the three ways of running a command. A question is searched
+`/model`, `/ask`, `/mark`, `/export`, the settings file and the three ways of running a command. A question is searched
 for in the named `cmarkfind` sets and `agents/knowledge.db` (`sources.go`), each of which gives its
 ranked sections; they are ranked together by `passage`, chosen within a budget (`passages.go`) and
 sent to Ollama with the question (`ask.go`). Each step is
-recorded in `agents/sessions/` (`eventlog.go`). `TestQuestionSet` checks a question file against a
+recorded in `agents/sessions/` (`eventlog.go`), from which one Markdown file per question is written
+(`render.go`, `mark.go`, `export.go`). `TestQuestionSet` checks a question file against a
 workspace without a model.
 `SPEC.md` says what it does. `make` builds `bin/harvey` and `make test` runs the tests. The release
 scripts are carried over from v0.0.20 and have not been tried on the new layout.
