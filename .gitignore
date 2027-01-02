@@ -16,6 +16,6 @@ dist
 man
 test_*.db-shm
 test_*.db-wal
-# local modules in use until passage v0.0.1 is public
+# local module checkouts
 /go.work
 /go.work.sum

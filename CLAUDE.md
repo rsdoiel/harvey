@@ -66,6 +66,3 @@ editing come later.
 | `github.com/rsdoiel/cmarkfind` | search over Markdown |
 | `github.com/rsdoiel/markdownweb` | retrieving Markdown web content |
 | `github.com/rsdoiel/passage` | keywords and ranking |
-
-Until `passage` v0.0.1 is public, an uncommitted `go.work` takes `../passage`, and `../cmarkfind` and
-`../knowledge` from their `passage` branches, which have the `Sections` calls.
