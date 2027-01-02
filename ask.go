@@ -10,7 +10,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/rsdoiel/passage"
 	"github.com/rsdoiel/repl"
 )
 
@@ -95,20 +94,16 @@ func (a *app) answer(ctx context.Context, s *repl.Session, line string) error {
 // prompt searches for a question, chooses passages and logs each step, and
 // gives the messages to send.
 func (a *app) prompt(ctx context.Context, cfg config, id, question string) ([]message, []excerpt, error) {
-	list := passage.Keywords(passage.Words(question), nil)
-	var f found
-	if len(list) > 0 {
-		var err error
-		if f, err = search(ctx, cfg, list); err != nil {
-			return nil, nil, err
-		}
+	f, err := search(ctx, cfg, question)
+	if err != nil {
+		return nil, nil, err
 	}
 	for _, s := range f.searches {
 		if err := a.log.add(id, kindSearch, s); err != nil {
 			return nil, nil, err
 		}
 	}
-	ranked := rank(list, f.passages)
+	ranked := rank(f.keywords, f.passages)
 	for _, p := range ranked {
 		if err := a.log.add(id, kindCandidate, candidateData{Ref: p.Ref, Source: p.Source, Text: p.Text}); err != nil {
 			return nil, nil, err
@@ -141,7 +136,7 @@ func sourceList(chosen []excerpt) string {
 	}
 	var b strings.Builder
 	for i, p := range chosen {
-		fmt.Fprintf(&b, "[%d] %s\n", i+1, p.Ref)
+		fmt.Fprintf(&b, "[%d] %s\n", i+1, p.cite())
 	}
 	return b.String()
 }

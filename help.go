@@ -68,6 +68,7 @@ Before a question is sent, harvey looks for its words in the cmarkfind index
 sets named in the settings and in the knowledge base. It sends the sections that
 match best, up to about 1500 tokens, asks the model to cite them and to say when
 they do not answer, and lists them after the answer by the numbers it was given.
+A section of a dated page or record is shown with its day.
 With no set named and no knowledge base, the question is sent by itself.
 
 The model is set in agents/harvey.yaml or chosen with /model. A choice made with
@@ -120,7 +121,8 @@ agents/harvey.yaml
 
 agents/knowledge.db
 : the knowledge base kb keeps, in the current directory. Its records and
-  observations are searched when it is there.
+  observations are searched when it is there. Records that are superseded,
+  rejected or cancelled are left out.
 
 # EXIT STATUS
 

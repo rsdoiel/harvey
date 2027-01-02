@@ -12,32 +12,11 @@ import (
 	"github.com/rsdoiel/passage"
 )
 
-// cut adds one document and gives its passages' references and what the
-// model is shown of them.
-func cut(text string) (refs, blocks []string) {
-	var f found
-	f.add("kb", "x", "Doc", text)
-	for _, p := range f.passages {
-		refs, blocks = append(refs, p.Ref), append(blocks, p.block(1))
-	}
-	return refs, blocks
-}
-
-func TestCutKeepsHeadingsAsWritten(t *testing.T) {
-	refs, blocks := cut("## Learning C#\n\ntext\n")
-	want := []string{"[1] x#learning-c\nDoc — Learning C#\ntext\n\n"}
-	if !slices.Equal(blocks, want) || !slices.Equal(refs, []string{"x#learning-c"}) {
-		t.Errorf("%q %q", refs, blocks)
-	}
-	// a heading with no text is no passage, and still counts for the anchor
-	refs, _ = cut("## Why\n\n## Why\n\ntext\n")
-	if !slices.Equal(refs, []string{"x#why-2"}) {
-		t.Errorf("%q", refs)
-	}
-	// a fence is closed only by a bare one
-	refs, _ = cut("```markdown\n```go\n## inside\n```\n")
-	if !slices.Equal(refs, []string{"x"}) {
-		t.Errorf("%q", refs)
+func TestBlockNamesTheSection(t *testing.T) {
+	p := excerpt{passage.Section{Ref: "x#why", Title: "Doc", Heading: "Why", Text: "text"}, "kb"}
+	want := "[1] x#why\nDoc — Why\ntext\n\n"
+	if got := p.block(1); got != want {
+		t.Errorf("%q, want %q", got, want)
 	}
 }
 
@@ -66,13 +45,12 @@ func TestChineseQuestionFindsAPassage(t *testing.T) {
 		t.Fatal(err)
 	}
 	db.Close()
-	list := passage.Keywords(passage.Words("図書館はどこですか"), nil)
-	f, err := search(context.Background(), config{Sets: []string{"notes"}}, list)
+	f, err := search(context.Background(), config{Sets: []string{"notes"}}, "図書館はどこですか")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var refs []string
-	for _, p := range rank(list, f.passages) {
+	for _, p := range rank(f.keywords, f.passages) {
 		refs = append(refs, p.Ref)
 	}
 	if want := []string{"collection://notes/library.md#町"}; !slices.Equal(refs, want) {

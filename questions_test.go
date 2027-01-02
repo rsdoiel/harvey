@@ -2,7 +2,6 @@ package harvey
 
 import (
 	"context"
-	"github.com/rsdoiel/passage"
 	"os"
 	"slices"
 	"strings"
@@ -44,12 +43,11 @@ func TestQuestionSet(t *testing.T) {
 	}
 	wanted, ranked, selected := 0, 0, 0
 	for _, q := range questions {
-		list := passage.Keywords(passage.Words(q.Question), nil)
-		f, err := search(context.Background(), cfg, list)
+		f, err := search(context.Background(), cfg, q.Question)
 		if err != nil {
 			t.Fatal(err)
 		}
-		candidates := rank(list, f.passages)
+		candidates := rank(f.keywords, f.passages)
 		chosen, _ := choose(candidates, passageBudget)
 		size := 0
 		for i, p := range chosen {

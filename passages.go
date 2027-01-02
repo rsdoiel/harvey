@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"unicode"
 
 	"github.com/rsdoiel/passage"
 )
@@ -29,24 +28,25 @@ type excerpt struct {
 	Source string
 }
 
+// cite is a passage's reference, with its day when it has one.
+func (p excerpt) cite() string {
+	if p.Date == "" {
+		return p.Ref
+	}
+	return p.Ref + " (" + p.Date + ")"
+}
+
 // block is a passage as the model is shown it, numbered n.
 func (p excerpt) block(n int) string {
 	title := p.Title
 	if p.Heading != "" && p.Heading != title {
 		title = strings.TrimPrefix(title+" — "+p.Heading, " — ")
 	}
-	return fmt.Sprintf("[%d] %s\n%s\n%s\n\n", n, p.Ref, title, p.Text)
+	return fmt.Sprintf("[%d] %s\n%s\n%s\n\n", n, p.cite(), title, p.Text)
 }
 
 // tokens estimates how many tokens s is, at four bytes to a token.
 func tokens(s string) int { return (len(s) + 3) / 4 }
-
-// anchor is a heading as it is written in a reference.
-func anchor(heading string) string {
-	return strings.Join(strings.FieldsFunc(strings.ToLower(heading), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
-	}), "-")
-}
 
 // trim keeps a passage's text within passageTokens: the run of paragraphs with
 // the most of the words.

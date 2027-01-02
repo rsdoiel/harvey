@@ -19,7 +19,7 @@ repository, or a person who checks it by reading.
 - **Server** (`ollamaURL`): Ollama on this machine, at `http://127.0.0.1:11434`.
 - **Question**: a line that is not a command line and is not blank, or the words given to `/ask`.
 - **Material**: the index sets named by the `sets` setting, and the knowledge base (`kbPath`), `agents/knowledge.db` in the current directory.
-- **Passage** (`passage`): a section of a page or record, or an observation.
+- **Passage** (`passage`): a section of a page or record, or an observation, as `cmarkfind` or `knowledge` gives it.
 - **Chosen model**: the one named by `/model`, else the `model` setting.
 - **Session log** (`sessionLog`): the record of one run, one JSON object to a line, in
   `agents/sessions/` under the current directory.
@@ -82,8 +82,9 @@ repository, or a person who checks it by reading.
   Proof: test `TestQuestionWithPassages`
 - R-036: A run of Chinese or Japanese in a question MUST be searched for as overlapping pairs of characters.
   Proof: test `TestChineseQuestionFindsAPassage`
-- R-031: A page or record MUST be cut at its headings and bold paragraph labels, not inside fenced code.
-  Proof: test `TestSections`
+- R-031: The passages MUST be the sections that `cmarkfind` gives for each set and `knowledge` for the knowledge base, ranked again among themselves. A passage MUST be named by the reference its library gives, followed by its day when it has one, both in the prompt and after the answer.
+  Proof: test `TestPassagesHaveTheirReferenceAndDate`
+  Proof: test `TestQuestionWithPassages`
 - R-032: Passages MUST be chosen best first within a budget of 1500 tokens, or half the window when that is less, with at most two from one document and each at most 1000 tokens. A passage with none of the words in its own text MUST NOT be chosen.
   Proof: test `TestSelectionKeepsToTheBudget`
 - R-033: A question with material MUST be sent with the numbered passages, or word that there are none, and with instructions to cite them and to say when they do not answer.
@@ -94,6 +95,8 @@ repository, or a person who checks it by reading.
   Proof: test `TestNothingFoundIsSaidToTheModel`
 - R-035: An index set that cannot be read MUST exit 66, and nothing MUST be sent.
   Proof: test `TestUnknownSetIsNoInput`
+- R-037: A page's file that is there and cannot be read MUST exit 74, and nothing MUST be sent.
+  Proof: test `TestUnreadablePageIsIO`
 
 ### Models
 

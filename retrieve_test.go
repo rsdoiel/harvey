@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -50,12 +51,12 @@ func TestSelectionKeepsToTheBudget(t *testing.T) {
 }
 
 // material makes a collection of notes and a knowledge base, and settings that
-// name them.
-func material(t *testing.T) {
+// name them. It gives the collection's folder.
+func material(t *testing.T) string {
 	t.Helper()
 	workspace(t, "model: llama3.2:1b\nsets: [notes]\n")
 	root := t.TempDir()
-	note := "---\ntitle: Signing\n---\n\n## Why\n\nI do not sign binaries because of the annual fee.\n\n## Garden\n\nbeans\n"
+	note := "---\ntitle: Signing\ndate: 2026-03-01\n---\n\n## Why\n\nI do not sign binaries because of the annual fee.\n\n## Garden\n\nbeans\n"
 	if err := os.WriteFile(filepath.Join(root, "signing.md"), []byte(note), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -88,6 +89,7 @@ func material(t *testing.T) {
 	if _, err := kb.AddObservation(pid, "note", "Unsigned binaries draw a warning on macOS."); err != nil {
 		t.Fatal(err)
 	}
+	return root
 }
 
 func TestQuestionWithPassages(t *testing.T) {
@@ -128,6 +130,53 @@ func TestQuestionWithPassages(t *testing.T) {
 	want := []string{"question", "search", "search", "candidate", "candidate", "selection", "prompt", "answer"}
 	if !slices.Equal(kinds, want) || len(chosen.Chosen) != 2 || chosen.Budget != passageBudget {
 		t.Errorf("%q %+v", kinds, chosen)
+	}
+}
+
+// A design is cited as kb writes it, and what is dated is shown with its day.
+func TestPassagesHaveTheirReferenceAndDate(t *testing.T) {
+	f := ollama(t)
+	material(t)
+	kb, err := knowledge.Open(kbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer kb.Close()
+	projects, err := kb.Projects()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kb.AddRecord(knowledge.Record{RecordID: "DS-0001", ProjectID: projects[0].ID, Scope: "project",
+		Path: "DS-0001.md", Title: "Releases", Date: "2026-04-02", Status: "accepted",
+		Body: "**Decision.** The binaries stay unsigned."}); err != nil {
+		t.Fatal(err)
+	}
+	r := shell("/ask Why are my binaries unsigned?\n")
+	if r.code != 0 {
+		t.Fatalf("%+v", r)
+	}
+	user := f.asked[0]["messages"].([]any)[1].(map[string]any)["content"].(string)
+	for _, want := range []string{"collection://notes/signing.md#why (2026-03-01)", "antenna/DS-0001 (2026-04-02)"} {
+		if !strings.Contains(user, "] "+want+"\n") {
+			t.Errorf("no %q in %q", want, user)
+		}
+		if !strings.Contains(r.out, "] "+want+"\n") {
+			t.Errorf("no %q in %q", want, r.out)
+		}
+	}
+}
+
+func TestUnreadablePageIsIO(t *testing.T) {
+	if os.Geteuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("the file cannot be made unreadable")
+	}
+	f := ollama(t)
+	root := material(t)
+	if err := os.Chmod(filepath.Join(root, "signing.md"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if r := shell("Signed binaries?\n"); r.code != exitIO || len(f.asked) != 0 {
+		t.Errorf("%+v", r)
 	}
 }
 
