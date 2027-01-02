@@ -74,9 +74,10 @@ repository, or a person who checks it by reading.
 
 ### Passages
 
-- R-029: `/ask` MUST treat its words as a question, and with none MUST exit 2.
+- R-029: `/ask` MUST treat all that follows it as a question, as typed, quotes and apostrophes included, and with nothing MUST exit 2.
   Proof: test `TestQuestionWithPassages`
   Proof: test `TestAskNeedsAQuestion`
+  Proof: test `TestAskSendsTheWordsAsTyped`
 - R-030: With material, harvey MUST search it for any of the question's words, leaving out common words.
   Proof: test `TestQueryWords`
   Proof: test `TestQuestionWithPassages`

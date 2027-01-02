@@ -35,7 +35,7 @@ func (a *app) settings() (config, error) {
 // scripts.
 func (a *app) commands() []repl.Verb {
 	return []repl.Verb{
-		{Name: "ask", Args: "QUESTION...", Help: "ask a question, as a line without a command does", Run: a.ask},
+		{Name: "ask", Args: "QUESTION...", Help: "ask a question, as a line without a command does", Raw: true, Run: a.ask},
 		{Name: "export", Args: "[SESSION...]", Help: "write marked questions, or those of the named sessions, without their marks", Run: a.export},
 		{Name: "help", Args: "[NAME]", Help: "show the help, or tell about one command", Run: help},
 		{Name: "mark", Args: "1|2|3 [NOTE]", Help: "mark the last answer good, partly or wrong", Raw: true, Run: a.mark},

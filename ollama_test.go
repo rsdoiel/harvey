@@ -250,3 +250,24 @@ func TestCancelledQuestion(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+// A question is not a command line: its apostrophes and quotes are its own.
+func TestAskSendsTheWordsAsTyped(t *testing.T) {
+	question := `Why don't I  say "AI"?`
+	for way, ask := range map[string]func() result{
+		"script": func() result { return shell("/ask " + question + "\n") },
+		"screen": func() result { return onScreen("/ask " + question) },
+		"shell":  func() result { return shell("", "ask", question) },
+	} {
+		f := ollama(t)
+		workspace(t, "model: llama3.2:1b\n")
+		if r := ask(); r.code != 0 {
+			t.Errorf("%s: %+v", way, r)
+			continue
+		}
+		got := f.asked[0]["messages"].([]any)[0].(map[string]any)["content"]
+		if got != question {
+			t.Errorf("%s: sent %q", way, got)
+		}
+	}
+}
