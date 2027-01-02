@@ -7,6 +7,7 @@ require (
 	github.com/rsdoiel/cmarkfind v0.0.5
 	github.com/rsdoiel/knowledge v0.0.35
 	github.com/rsdoiel/markdownweb v0.0.12
+	github.com/rsdoiel/passage v0.0.1
 	github.com/rsdoiel/repl v0.0.2-0.20270101152150-b58f88b3b2fe
 	gopkg.in/yaml.v3 v3.0.1
 )

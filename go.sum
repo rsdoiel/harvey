@@ -68,6 +68,8 @@ github.com/rsdoiel/markdownweb v0.0.12 h1:PlFQwWjrxeya6jelzx9YlVQ/iN/ijvr2mcEJUz
 github.com/rsdoiel/markdownweb v0.0.12/go.mod h1:Rixlt7PL7h8jXbSLTLxfGSIdnrowY0shxmS5Hg5T+KE=
 github.com/rsdoiel/opml v0.0.12 h1:6B81wQK7PZPUEg3KTuS35v1pgGG6EGLo20a20bd5yxw=
 github.com/rsdoiel/opml v0.0.12/go.mod h1:Fm9urXy7NmIVV/P1AFiZ2wvJIw0fSCZuWoJrBMhhePk=
+github.com/rsdoiel/passage v0.0.1 h1:sxVM66IiLbbc8AcAKRIhtrim1GY9y+nwO+6RDQKEKEs=
+github.com/rsdoiel/passage v0.0.1/go.mod h1:fIuNNRrLadj4dmj2i/UqMmO2oGo0WkTxmjn2JTBtkPo=
 github.com/rsdoiel/repl v0.0.2-0.20270101152150-b58f88b3b2fe h1:t8RHUHwqlPmoOoz4XoYk21LWSBGwT5u0RcXSKdKAw/g=
 github.com/rsdoiel/repl v0.0.2-0.20270101152150-b58f88b3b2fe/go.mod h1:27AB9alh5JvyKlLCUTJvVuBekrRsixeUAqoSAqN8aNY=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
