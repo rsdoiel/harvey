@@ -2,6 +2,7 @@ package harvey
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -99,5 +100,23 @@ func TestExportNeedsSomethingToExport(t *testing.T) {
 	}
 	if r := shell("", "export", "../x"); r.code != exitUsage {
 		t.Errorf("a path: %+v", r)
+	}
+}
+
+// A workspace may hold the logs of an earlier harvey beside these.
+func TestExportPassesOverAnOlderLog(t *testing.T) {
+	answering(t)
+	shell("Who?\n/mark 1\n")
+	old := filepath.Join(logDir, "harvey-session-old.jsonl")
+	if err := os.WriteFile(old, []byte(`{"kind":"session_start"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := shell("", "export")
+	if r.code != 0 {
+		t.Fatalf("%+v", r)
+	}
+	holds(t, r.out, "# Who?")
+	if r := shell("", "export", "harvey-session-old"); r.code != exitData {
+		t.Errorf("named: %+v", r)
 	}
 }

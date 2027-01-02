@@ -158,6 +158,9 @@ func logError(err error) error {
 	return repl.WithExitCode(code, err)
 }
 
+// errLogVersion is a log of another schema, as an earlier harvey wrote.
+var errLogVersion = errors.New("another log version")
+
 // readEvents reads a log. A last line without its new line was being written
 // when harvey stopped, and is left out.
 func readEvents(r io.Reader) ([]event, error) {
@@ -176,7 +179,7 @@ func readEvents(r io.Reader) ([]event, error) {
 			return nil, fmt.Errorf("line %d: %w", n, err)
 		}
 		if e.Version != logVersion {
-			return nil, fmt.Errorf("line %d: log version %d, not %d", n, e.Version, logVersion)
+			return nil, fmt.Errorf("line %d: %w: %d, not %d", n, errLogVersion, e.Version, logVersion)
 		}
 		list = append(list, e)
 	}

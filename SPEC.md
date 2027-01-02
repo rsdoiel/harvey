@@ -118,8 +118,9 @@ repository, or a person who checks it by reading.
   Proof: test `TestEachQuestionIsRendered`
   Proof: test `TestRenderedWithWhatWasSent`
   Proof: test `TestFailedAnswerIsRendered`
-- R-041: `/export` MUST write every marked question, or with sessions named every question in them, as Markdown with no mark or note.
+- R-041: `/export` MUST write every marked question, or with sessions named every question in them, as Markdown with no mark or note. With none named, a log of another version MUST be passed over.
   Proof: test `TestExportHidesTheMarks`
+  Proof: test `TestExportPassesOverAnOlderLog`
 - R-042: `/export` with nothing to write, or a session that has no log, MUST exit 66, and a session name that is a path MUST exit 2.
   Proof: test `TestExportNeedsSomethingToExport`
 

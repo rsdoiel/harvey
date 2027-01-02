@@ -2,6 +2,7 @@ package harvey
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"strings"
 
@@ -24,6 +25,9 @@ func (a *app) export(_ context.Context, s *repl.Session, args []string) error {
 	var b strings.Builder
 	for _, path := range paths {
 		list, err := readLog(path)
+		if len(args) == 0 && errors.Is(err, errLogVersion) {
+			continue // not one of ours to export
+		}
 		if err != nil {
 			return err
 		}
